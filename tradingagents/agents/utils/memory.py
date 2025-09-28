@@ -5,10 +5,11 @@ from openai import OpenAI
 
 class FinancialSituationMemory:
     def __init__(self, name, config):
-        if config["backend_url"] == "http://localhost:11434/v1":
+        default_embedding = config.get("embedding_model", "text-embedding-3-small")
+        if config["backend_url"] == "http://localhost:11434/v1" and default_embedding == "text-embedding-3-small":
             self.embedding = "nomic-embed-text"
         else:
-            self.embedding = "text-embedding-3-small"
+            self.embedding = default_embedding
         self.client = OpenAI(base_url=config["backend_url"])
         self.chroma_client = chromadb.Client(Settings(allow_reset=True))
         self.situation_collection = self.chroma_client.create_collection(name=name)

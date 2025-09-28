@@ -1,21 +1,32 @@
+"""Example entry-point for running TradingAgents as a script.
+
+The framework automatically pulls its configuration from
+``tradingagents.default_config.DEFAULT_CONFIG`` which now defaults to Groq's
+`gpt-oss-120b-128k` model. You can customise any value in the config dictionary
+before creating the ``TradingAgentsGraph``.
+"""
+
 from tradingagents.graph.trading_graph import TradingAgentsGraph
 from tradingagents.default_config import DEFAULT_CONFIG
 
-# Create a custom config
-config = DEFAULT_CONFIG.copy()
-config["llm_provider"] = "google"  # Use a different model
-config["backend_url"] = "https://generativelanguage.googleapis.com/v1"  # Use a different backend
-config["deep_think_llm"] = "gemini-2.0-flash"  # Use a different model
-config["quick_think_llm"] = "gemini-2.0-flash"  # Use a different model
-config["max_debate_rounds"] = 1  # Increase debate rounds
-config["online_tools"] = True  # Increase debate rounds
 
-# Initialize with custom config
-ta = TradingAgentsGraph(debug=True, config=config)
+def main() -> None:
+    """Run a sample propagation with the default configuration."""
 
-# forward propagate
-_, decision = ta.propagate("NVDA", "2024-05-10")
-print(decision)
+    config = DEFAULT_CONFIG.copy()
+    # Example overrides:
+    # config["deep_think_llm"] = "gpt-oss-mini"
+    # config["quick_think_llm"] = "gpt-oss-mini"
 
-# Memorize mistakes and reflect
-# ta.reflect_and_remember(1000) # parameter is the position returns
+    ta = TradingAgentsGraph(debug=True, config=config)
+
+    # forward propagate
+    _, decision = ta.propagate("NVDA", "2024-05-10")
+    print(decision)
+
+    # Memorize mistakes and reflect
+    # ta.reflect_and_remember(1000) # parameter is the position returns
+
+
+if __name__ == "__main__":
+    main()

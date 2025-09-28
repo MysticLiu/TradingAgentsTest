@@ -119,10 +119,15 @@ You will also need the FinnHub API for financial data. All of our code is implem
 export FINNHUB_API_KEY=$YOUR_FINNHUB_API_KEY
 ```
 
-You will need the OpenAI API for all the agents.
+TradingAgents now defaults to Groq's OpenAI-compatible endpoint and the `gpt-oss-120b-128k` model. Set your Groq key with:
 ```bash
-export OPENAI_API_KEY=$YOUR_OPENAI_API_KEY
+export GROQ_API_KEY=$YOUR_GROQ_KEY
+# Optional: TradingAgents automatically maps GROQ_API_KEY to OPENAI_API_KEY when unset,
+# but you can do it manually if you prefer.
+export OPENAI_API_KEY=$GROQ_API_KEY
 ```
+
+If you would like to use a different provider (OpenAI, Anthropic, Google, OpenRouter, etc.) you can still do so through the CLI or by overriding the environment variables described in [`tradingagents/default_config.py`](tradingagents/default_config.py).
 
 ### CLI Usage
 
@@ -150,7 +155,23 @@ An interface will appear showing results as they load, letting you track the age
 
 ### Implementation Details
 
-We built TradingAgents with LangGraph to ensure flexibility and modularity. We utilize `o1-preview` and `gpt-4o` as our deep thinking and fast thinking LLMs for our experiments. However, for testing purposes, we recommend you use `o4-mini` and `gpt-4.1-mini` to save on costs as our framework makes **lots of** API calls.
+We built TradingAgents with LangGraph to ensure flexibility and modularity. Out of the box the framework is configured for Groq's OpenAI-compatible API with both the deep- and quick-thinking agents pointing to **GPT OSS 120B 128k** (`gpt-oss-120b-128k`). The CLI also allows you to choose alternative providers such as OpenAI, Anthropic, Google Gemini, OpenRouter, or a local Ollama instance.
+
+#### Configuration via environment variables
+
+The defaults in [`tradingagents/default_config.py`](tradingagents/default_config.py) can be customised without modifying any code by setting environment variables:
+
+| Variable | Description |
+| --- | --- |
+| `TRADINGAGENTS_HOME` | Root directory for cached data (defaults to `~/.tradingagents`). |
+| `TRADINGAGENTS_RESULTS_DIR` | Where run outputs will be saved. |
+| `TRADINGAGENTS_DATA_DIR` | Persistent storage for downloaded datasets. |
+| `TRADINGAGENTS_CACHE_DIR` | Cache directory for derived indicator data. |
+| `TRADINGAGENTS_LLM_PROVIDER` | Provider identifier used by the runtime (`groq`, `openai`, `anthropic`, `google`, `openrouter`, `ollama`). |
+| `TRADINGAGENTS_DEEP_THINK_LLM` | Model name for the deep-thinking agent. |
+| `TRADINGAGENTS_QUICK_THINK_LLM` | Model name for the quick-thinking agent. |
+| `TRADINGAGENTS_BACKEND_URL` | Custom API base URL if you are using a compatible gateway. |
+| `TRADINGAGENTS_EMBEDDING_MODEL` | Embedding model used for vector memory storage. |
 
 ### Python Usage
 
